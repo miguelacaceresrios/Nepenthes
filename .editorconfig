@@ -20,3 +20,7 @@ indent_size = 2
 
 [*.md]
 trim_trailing_whitespace = false
+dotnet_diagnostic.IDE0005.severity = warning
+
+[**/Migrations/*.cs]
+generated_code = true

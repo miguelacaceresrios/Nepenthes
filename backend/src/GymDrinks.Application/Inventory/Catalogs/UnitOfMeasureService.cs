@@ -8,8 +8,7 @@ namespace GymDrinks.Application.Inventory.Catalogs;
 public sealed class UnitOfMeasureService(IAppDbContext db)
 {
     public async Task<IReadOnlyList<UnitOfMeasureDto>> ListAsync(bool includeInactive, CancellationToken cancellationToken) =>
-        await Project(db.UnitsOfMeasure.Where(unit => includeInactive || unit.IsActive))
-            .OrderBy(unit => unit.Name)
+        await Project(db.UnitsOfMeasure.Where(unit => includeInactive || unit.IsActive).OrderBy(unit => unit.Name))
             .ToListAsync(cancellationToken);
 
     public async Task<UnitOfMeasureDto> CreateAsync(SaveUnitOfMeasureRequest request, CancellationToken cancellationToken)

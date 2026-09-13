@@ -58,7 +58,7 @@ public sealed class BusinessSettingsService(
 {
     public async Task<BusinessSettingsDto> GetAsync(CancellationToken cancellationToken)
     {
-        var settings = await db.BusinessSettings.AsNoTracking().FirstOrDefaultAsync(cancellationToken);
+        var settings = await db.BusinessSettings.AsNoTracking().FirstOrDefaultAsync(item => item.Id == BusinessSettings.SingletonId, cancellationToken);
         if (settings is null)
         {
             var fallback = await calendar.GetSettingsAsync(cancellationToken);
@@ -89,7 +89,7 @@ public sealed class BusinessSettingsService(
             request.TicketFooter);
         var now = timeProvider.GetUtcDateTime();
 
-        var settings = await db.BusinessSettings.FirstOrDefaultAsync(cancellationToken);
+        var settings = await db.BusinessSettings.FirstOrDefaultAsync(item => item.Id == BusinessSettings.SingletonId, cancellationToken);
         var previous = settings is null ? null : ToDto(settings);
 
         if (settings is null)

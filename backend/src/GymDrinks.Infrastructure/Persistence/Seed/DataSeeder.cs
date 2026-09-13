@@ -61,7 +61,7 @@ public sealed class DataSeeder(
 
     private async Task<BusinessSettings> SeedBusinessSettingsAsync(CancellationToken cancellationToken)
     {
-        var existing = await db.BusinessSettings.FirstOrDefaultAsync(cancellationToken);
+        var existing = await db.BusinessSettings.FirstOrDefaultAsync(item => item.Id == BusinessSettings.SingletonId, cancellationToken);
         if (existing is not null)
         {
             return existing;

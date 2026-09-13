@@ -1,4 +1,5 @@
 using GymDrinks.Application.Common.Abstractions;
+using GymDrinks.Domain.Settings;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 
@@ -27,7 +28,7 @@ public sealed class BusinessCalendar(IAppDbContext db, IMemoryCache cache, TimeP
         {
             entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(10);
 
-            var settings = await db.BusinessSettings.AsNoTracking().FirstOrDefaultAsync(cancellationToken);
+            var settings = await db.BusinessSettings.AsNoTracking().FirstOrDefaultAsync(item => item.Id == BusinessSettings.SingletonId, cancellationToken);
             if (settings is null)
             {
                 return Fallback;

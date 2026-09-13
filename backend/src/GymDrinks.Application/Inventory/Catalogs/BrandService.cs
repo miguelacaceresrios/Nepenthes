@@ -8,8 +8,7 @@ namespace GymDrinks.Application.Inventory.Catalogs;
 public sealed class BrandService(IAppDbContext db)
 {
     public async Task<IReadOnlyList<BrandDto>> ListAsync(bool includeInactive, CancellationToken cancellationToken) =>
-        await Project(db.Brands.Where(brand => includeInactive || brand.IsActive))
-            .OrderBy(brand => brand.Name)
+        await Project(db.Brands.Where(brand => includeInactive || brand.IsActive).OrderBy(brand => brand.Name))
             .ToListAsync(cancellationToken);
 
     public async Task<BrandDto> CreateAsync(SaveBrandRequest request, CancellationToken cancellationToken)

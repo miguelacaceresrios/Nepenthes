@@ -8,8 +8,7 @@ namespace GymDrinks.Application.Inventory.Catalogs;
 public sealed class CategoryService(IAppDbContext db)
 {
     public async Task<IReadOnlyList<CategoryDto>> ListAsync(bool includeInactive, CancellationToken cancellationToken) =>
-        await Project(db.Categories.Where(category => includeInactive || category.IsActive))
-            .OrderBy(category => category.Name)
+        await Project(db.Categories.Where(category => includeInactive || category.IsActive).OrderBy(category => category.Name))
             .ToListAsync(cancellationToken);
 
     public async Task<CategoryDto> CreateAsync(SaveCategoryRequest request, CancellationToken cancellationToken)
