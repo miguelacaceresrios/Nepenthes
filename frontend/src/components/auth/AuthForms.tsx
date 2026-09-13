@@ -6,19 +6,10 @@ import type { z } from 'zod';
 import { withProviders } from '@/components/providers/AppProviders';
 import { Button } from '@/components/ui/Button';
 import { Field, FormError, Input } from '@/components/ui/Form';
-import { api, type SessionUser } from '@/lib/api';
+import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/api/client';
+import { homePathFor, safeNextPath } from '@/lib/auth/routes';
 import { changePasswordSchema, loginSchema } from '@/lib/schemas';
-
-function homeFor(user: SessionUser): string {
-  if (user.mustChangePassword) return '/cambiar-contrasena';
-  return user.role === 'Admin' ? '/admin/dashboard' : '/pos';
-}
-
-function safeNext(): string | null {
-  const next = new URLSearchParams(window.location.search).get('next');
-  return next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/login') ? next : null;
-}
 
 type LoginValues = z.infer<typeof loginSchema>;
 
@@ -34,8 +25,8 @@ function LoginFormContent() {
     setError(null);
     try {
       const { user } = await api.auth.login(values);
-      const next = user.mustChangePassword ? null : safeNext();
-      window.location.assign(next ?? homeFor(user));
+      const next = user.mustChangePassword ? null : safeNextPath(new URLSearchParams(window.location.search).get('next'));
+      window.location.assign(next ?? homePathFor(user));
     } catch (exception) {
       setError(errorMessage(exception));
     }
@@ -79,7 +70,7 @@ function ChangePasswordFormContent({ forced }: { forced: boolean }) {
     setError(null);
     try {
       const { user } = await api.auth.changePassword({ currentPassword: values.currentPassword, newPassword: values.newPassword });
-      window.location.assign(homeFor(user));
+      window.location.assign(homePathFor(user));
     } catch (exception) {
       setError(errorMessage(exception));
     }

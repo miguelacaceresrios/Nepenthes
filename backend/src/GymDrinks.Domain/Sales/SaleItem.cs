@@ -32,6 +32,4 @@ public sealed class SaleItem
     public decimal UnitPrice { get; private set; }
     public decimal UnitCost { get; private set; }
     public decimal LineTotal { get; private set; }
-
-    public decimal GrossProfit => (UnitPrice - UnitCost) * Quantity;
 }

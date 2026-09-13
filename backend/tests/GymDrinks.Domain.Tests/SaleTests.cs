@@ -82,7 +82,6 @@ public sealed class SaleTests
 
         sale.Items[0].UnitPrice.ShouldBe(2500m);
         sale.Items[0].UnitCost.ShouldBe(1000m);
-        sale.Items[0].GrossProfit.ShouldBe(1500m);
     }
 
     [Fact]

@@ -35,8 +35,6 @@ internal sealed class StockAlertConfiguration : IEntityTypeConfiguration<StockAl
     public void Configure(EntityTypeBuilder<StockAlert> builder)
     {
         builder.ToTable("StockAlerts");
-        builder.Ignore(alert => alert.IsOpen);
-
         builder.HasOne(alert => alert.Product).WithMany().HasForeignKey(alert => alert.ProductId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(alert => alert.AcknowledgedBy).WithMany().HasForeignKey(alert => alert.AcknowledgedByUserId).OnDelete(DeleteBehavior.Restrict);
 

@@ -28,8 +28,6 @@ public sealed class StockAlert
     public int? AcknowledgedByUserId { get; private set; }
     public User? AcknowledgedBy { get; private set; }
 
-    public bool IsOpen => ResolvedAt is null;
-
     public void Resolve(DateTime resolvedAt) => ResolvedAt ??= resolvedAt;
 
     public void Acknowledge(int userId, DateTime acknowledgedAt)

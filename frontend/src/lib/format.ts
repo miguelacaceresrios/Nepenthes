@@ -31,7 +31,7 @@ function cached<T extends Intl.NumberFormat | Intl.DateTimeFormat>(key: string, 
   return formatter as T;
 }
 
-export function localeFor(currencyCode: string): string {
+function localeFor(currencyCode: string): string {
   return LOCALE_BY_CURRENCY[currencyCode] ?? 'es-CO';
 }
 
@@ -76,12 +76,6 @@ export function formatDateTime(iso: string, timeZoneId: string): string {
     `datetime:${timeZoneId}`,
     () => new Intl.DateTimeFormat('es-CO', { dateStyle: 'short', timeStyle: 'short', timeZone: timeZoneId }),
   ).format(new Date(iso));
-}
-
-export function formatTime(iso: string, timeZoneId: string): string {
-  return cached(`time:${timeZoneId}`, () => new Intl.DateTimeFormat('es-CO', { timeStyle: 'short', timeZone: timeZoneId })).format(
-    new Date(iso),
-  );
 }
 
 /** Formatea una fecha sin hora (yyyy-mm-dd) sin desplazarla por zona horaria. */

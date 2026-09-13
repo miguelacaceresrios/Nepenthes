@@ -1,12 +1,6 @@
 import { defineMiddleware } from 'astro:middleware';
-import {
-  ACCESS_COOKIE,
-  REFRESH_COOKIE,
-  homePathFor,
-  readSessionFromToken,
-  refreshSession,
-  type SessionUser,
-} from '@/lib/auth/session';
+import { homePathFor } from '@/lib/auth/routes';
+import { ACCESS_COOKIE, REFRESH_COOKIE, readSessionFromToken, refreshSession, type SessionUser } from '@/lib/auth/session';
 
 const PUBLIC_PAGES = new Set(['/login']);
 const PASSWORD_CHANGE_PAGE = '/cambiar-contrasena';

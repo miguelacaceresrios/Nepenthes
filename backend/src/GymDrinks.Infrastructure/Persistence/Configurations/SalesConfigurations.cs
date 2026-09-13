@@ -41,7 +41,6 @@ internal sealed class SaleItemConfiguration : IEntityTypeConfiguration<SaleItem>
     {
         builder.ToTable("SaleItems", table => table.HasCheckConstraint("CK_SaleItems_Quantity", "[Quantity] > 0"));
 
-        builder.Ignore(item => item.GrossProfit);
         builder.Property(item => item.ProductName).HasMaxLength(Product.NameMaxLength).IsRequired();
         builder.Property(item => item.UnitCost).HasPrecision(18, Product.CostDecimals);
 

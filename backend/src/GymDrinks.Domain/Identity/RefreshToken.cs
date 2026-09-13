@@ -27,7 +27,5 @@ public sealed class RefreshToken
     public DateTime ExpiresAt { get; private set; }
     public DateTime? RevokedAt { get; private set; }
 
-    public bool IsActive(DateTime now) => RevokedAt is null && ExpiresAt > now;
-
     public void Revoke(DateTime revokedAt) => RevokedAt ??= revokedAt;
 }
