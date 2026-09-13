@@ -1,0 +1,10 @@
+---
+import ReportsCenter from '@/components/reports/ReportsCenter';
+import AppLayout from '@/layouts/AppLayout.astro';
+
+const initialTab = Astro.url.searchParams.get('tab') ?? undefined;
+---
+
+<AppLayout title="Reportes" description="Ventas, productos más vendidos, ganancias y rotación de inventario, exportables a Excel o PDF.">
+  <ReportsCenter client:load initialTab={initialTab} />
+</AppLayout>

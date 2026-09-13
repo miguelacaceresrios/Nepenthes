@@ -1,0 +1,10 @@
+---
+import UsersManager from '@/components/admin/UsersManager';
+import AppLayout from '@/layouts/AppLayout.astro';
+
+const user = Astro.locals.user!;
+---
+
+<AppLayout title="Usuarios" description="Personal con acceso al sistema y su rol.">
+  <UsersManager client:load currentUserId={user.id} />
+</AppLayout>

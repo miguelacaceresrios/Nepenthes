@@ -1,0 +1,8 @@
+---
+import SettingsForm from '@/components/admin/SettingsForm';
+import AppLayout from '@/layouts/AppLayout.astro';
+---
+
+<AppLayout title="Configuración" description="Datos del negocio, moneda y zona horaria.">
+  <SettingsForm client:load />
+</AppLayout>

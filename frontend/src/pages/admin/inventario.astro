@@ -1,0 +1,11 @@
+---
+import InventoryMovements from '@/components/inventory/InventoryMovements';
+import AppLayout from '@/layouts/AppLayout.astro';
+
+const productParam = Number(Astro.url.searchParams.get('producto'));
+const initialProductId = Number.isInteger(productParam) && productParam > 0 ? productParam : undefined;
+---
+
+<AppLayout title="Movimientos y ajustes" description="Historial completo de entradas, salidas, mermas y ajustes de inventario.">
+  <InventoryMovements client:load initialProductId={initialProductId} />
+</AppLayout>

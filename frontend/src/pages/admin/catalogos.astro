@@ -1,0 +1,8 @@
+---
+import CatalogManager from '@/components/inventory/CatalogManager';
+import AppLayout from '@/layouts/AppLayout.astro';
+---
+
+<AppLayout title="Catálogos" description="Categorías, marcas y unidades de medida de los productos.">
+  <CatalogManager client:load />
+</AppLayout>

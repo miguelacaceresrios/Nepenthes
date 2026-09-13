@@ -1,0 +1,8 @@
+---
+import AuditLogView from '@/components/admin/AuditLogView';
+import AppLayout from '@/layouts/AppLayout.astro';
+---
+
+<AppLayout title="Auditoría" description="Registro de acciones sensibles: anulaciones, cambios de precio, ajustes de stock y gestión de usuarios.">
+  <AuditLogView client:load />
+</AppLayout>

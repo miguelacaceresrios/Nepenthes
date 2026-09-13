@@ -1,0 +1,8 @@
+---
+import Dashboard from '@/components/reports/Dashboard';
+import AppLayout from '@/layouts/AppLayout.astro';
+---
+
+<AppLayout title="Dashboard" description="Cómo van las ventas, las ganancias y el inventario.">
+  <Dashboard client:load />
+</AppLayout>

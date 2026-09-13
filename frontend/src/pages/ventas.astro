@@ -1,0 +1,15 @@
+---
+import SalesHistory from '@/components/sales/SalesHistory';
+import AppLayout from '@/layouts/AppLayout.astro';
+
+const user = Astro.locals.user!;
+const isAdmin = user.role === 'Admin';
+const cashierVoidWindowMinutes = Number(process.env.SALES_CASHIER_VOID_WINDOW_MINUTES ?? 30);
+---
+
+<AppLayout
+  title={isAdmin ? 'Ventas' : 'Mis ventas'}
+  description={isAdmin ? 'Historial de ventas, anulaciones, correcciones y tickets.' : 'Tus ventas del periodo, con opción de reimprimir el ticket.'}
+>
+  <SalesHistory client:load isAdmin={isAdmin} cashierVoidWindowMinutes={cashierVoidWindowMinutes} />
+</AppLayout>

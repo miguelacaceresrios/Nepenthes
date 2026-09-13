@@ -1,0 +1,10 @@
+---
+import { ChangePasswordForm } from '@/components/auth/AuthForms';
+import AuthLayout from '@/layouts/AuthLayout.astro';
+
+const user = Astro.locals.user!;
+---
+
+<AuthLayout title="Cambiar contraseña">
+  <ChangePasswordForm client:load forced={user.mustChangePassword} />
+</AuthLayout>

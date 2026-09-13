@@ -1,0 +1,8 @@
+---
+import PurchasesList from '@/components/purchasing/PurchasesList';
+import AppLayout from '@/layouts/AppLayout.astro';
+---
+
+<AppLayout title="Compras" description="Reabastecimientos recibidos. Cada compra suma stock y actualiza el costo promedio.">
+  <PurchasesList client:load />
+</AppLayout>

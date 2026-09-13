@@ -1,0 +1,11 @@
+---
+import PosTerminal from '@/components/pos/PosTerminal';
+import AppLayout from '@/layouts/AppLayout.astro';
+
+const correctionParam = Number(Astro.url.searchParams.get('corrige'));
+const correctionSaleId = Number.isInteger(correctionParam) && correctionParam > 0 ? correctionParam : undefined;
+---
+
+<AppLayout title="Punto de venta" bare>
+  <PosTerminal client:load correctionSaleId={correctionSaleId} />
+</AppLayout>

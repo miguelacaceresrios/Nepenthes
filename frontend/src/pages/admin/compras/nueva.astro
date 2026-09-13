@@ -1,0 +1,11 @@
+---
+import PurchaseForm from '@/components/purchasing/PurchaseForm';
+import AppLayout from '@/layouts/AppLayout.astro';
+
+const productParam = Number(Astro.url.searchParams.get('producto'));
+const initialProductId = Number.isInteger(productParam) && productParam > 0 ? productParam : undefined;
+---
+
+<AppLayout title="Registrar compra" description="Al guardar, el stock y el costo promedio de cada producto se actualizan automáticamente.">
+  <PurchaseForm client:load initialProductId={initialProductId} />
+</AppLayout>

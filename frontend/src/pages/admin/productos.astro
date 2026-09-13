@@ -1,0 +1,8 @@
+---
+import ProductsManager from '@/components/inventory/ProductsManager';
+import AppLayout from '@/layouts/AppLayout.astro';
+---
+
+<AppLayout title="Productos" description="Catálogo de bebidas, precios, márgenes y niveles de stock.">
+  <ProductsManager client:load />
+</AppLayout>

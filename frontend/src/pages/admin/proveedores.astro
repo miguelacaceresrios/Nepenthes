@@ -1,0 +1,8 @@
+---
+import SuppliersManager from '@/components/purchasing/SuppliersManager';
+import AppLayout from '@/layouts/AppLayout.astro';
+---
+
+<AppLayout title="Proveedores" description="Distribuidores a los que se compran las bebidas.">
+  <SuppliersManager client:load />
+</AppLayout>

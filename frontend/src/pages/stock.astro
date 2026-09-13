@@ -1,0 +1,8 @@
+---
+import StockLookup from '@/components/sales/StockLookup';
+import AppLayout from '@/layouts/AppLayout.astro';
+---
+
+<AppLayout title="Consulta de stock" description="Existencias actuales de los productos activos.">
+  <StockLookup client:load />
+</AppLayout>
