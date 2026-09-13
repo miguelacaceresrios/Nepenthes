@@ -1,0 +1,93 @@
+name: gymdrinks
+
+# Un solo punto de entrada (Caddy) sirve frontend y API bajo el mismo dominio,
+# así las cookies de sesión son de primer nivel y no hace falta CORS.
+# Base de datos, API y frontend solo son alcanzables dentro de la red interna.
+
+x-api-environment: &api-environment
+  ConnectionStrings__Database: "Server=db,1433;Database=${DB_NAME:-GymDrinks};User Id=sa;Password=${MSSQL_SA_PASSWORD:?Define MSSQL_SA_PASSWORD en .env};TrustServerCertificate=True;Encrypt=True"
+  Jwt__SigningKey: ${JWT_SIGNING_KEY:?Define JWT_SIGNING_KEY en .env}
+  Jwt__AccessTokenMinutes: ${JWT_ACCESS_TOKEN_MINUTES:-15}
+  Auth__Cookies__Secure: ${COOKIE_SECURE:-true}
+  Security__RefreshTokenHours: ${REFRESH_TOKEN_HOURS:-12}
+  Sales__CashierVoidWindowMinutes: ${SALES_CASHIER_VOID_WINDOW_MINUTES:-30}
+  ReverseProxy__Enabled: "true"
+  Swagger__Enabled: ${SWAGGER_ENABLED:-true}
+  Seed__AdminUsername: ${ADMIN_USERNAME:-admin}
+  Seed__AdminPassword: ${ADMIN_PASSWORD:-}
+  Seed__BusinessName: ${BUSINESS_NAME:-Mi Gimnasio}
+  Seed__CurrencyCode: ${CURRENCY_CODE:-COP}
+  Seed__TimeZoneId: ${TIME_ZONE:-America/Bogota}
+  Seed__SampleCatalog: ${SEED_SAMPLE_CATALOG:-true}
+  Seed__DemoActivity: ${SEED_DEMO_ACTIVITY:-false}
+  Seed__DemoCashierPassword: ${DEMO_CASHIER_PASSWORD:-}
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Express
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Define MSSQL_SA_PASSWORD en .env}
+      TZ: UTC
+    volumes:
+      - db-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' -b -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  migrator:
+    build: ./backend
+    image: gymdrinks-api:latest
+    command: ["migrate"]
+    restart: "no"
+    environment: *api-environment
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build: ./backend
+    image: gymdrinks-api:latest
+    restart: unless-stopped
+    environment: *api-environment
+    depends_on:
+      migrator:
+        condition: service_completed_successfully
+
+  web:
+    build: ./frontend
+    image: gymdrinks-web:latest
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://api:8080
+      SALES_CASHIER_VOID_WINDOW_MINUTES: ${SALES_CASHIER_VOID_WINDOW_MINUTES:-30}
+    depends_on:
+      api:
+        condition: service_healthy
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+      ACME_EMAIL: ${ACME_EMAIL:-admin@example.com}
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+      - "${HTTPS_PORT:-8443}:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - web
+      - api
+
+volumes:
+  db-data:
+  caddy-data:
+  caddy-config:

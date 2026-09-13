@@ -1,0 +1,31 @@
+{
+	# Correo para los avisos de Let's Encrypt (solo aplica con un dominio real en SITE_ADDRESS).
+	email {$ACME_EMAIL:admin@example.com}
+}
+
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	# API y documentación Swagger.
+	handle /api/* {
+		reverse_proxy api:8080
+	}
+
+	# Todo lo demás lo sirve el frontend Astro.
+	handle {
+		reverse_proxy web:4321
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}

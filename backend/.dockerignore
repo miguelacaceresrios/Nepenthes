@@ -1,0 +1,8 @@
+**/bin
+**/obj
+**/TestResults
+tests/
+.vs/
+*.user
+**/appsettings.Development.json
+**/appsettings.Local.json
