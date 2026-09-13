@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/GymDrinks.Api/GymDrinks.Api.csproj" />
+    <Project Path="src/GymDrinks.Application/GymDrinks.Application.csproj" />
+    <Project Path="src/GymDrinks.Domain/GymDrinks.Domain.csproj" />
+    <Project Path="src/GymDrinks.Infrastructure/GymDrinks.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/GymDrinks.Application.Tests/GymDrinks.Application.Tests.csproj" />
+    <Project Path="tests/GymDrinks.Domain.Tests/GymDrinks.Domain.Tests.csproj" />
+  </Folder>
+</Solution>

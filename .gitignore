@@ -1,0 +1,28 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+*.trx
+
+# Node / Astro
+node_modules/
+dist/
+.astro/
+
+# IDE
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+backend/src/GymDrinks.Api/appsettings.Local.json
+
+# SO
+.DS_Store
+Thumbs.db
