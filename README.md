@@ -2,6 +2,8 @@
 
 Punto de venta e inventario para la barra de bebidas de un gimnasio: ventas en recepción, stock, proveedores, compras, ganancias y reportes.
 
+> El nombre viene de *Nepenthes*, la planta jarra: su cuerpo es un recipiente lleno de líquido.
+
 **Stack:** .NET 10 + EF Core 10 + SQL Server 2022 · Astro 7 (SSR) + React 19 + Tailwind 4 · Docker Compose + Caddy (HTTPS automático).
 
 ## Qué hace
@@ -46,6 +48,13 @@ Tests: `cd backend && dotnet test --solution Nepenthes.slnx`
 
 En `.env` pon `SITE_ADDRESS=tu-dominio.com`, `HTTP_PORT=80`, `HTTPS_PORT=443`, `SEED_DEMO_ACTIVITY=false` y claves fuertes; luego `docker compose up -d --build`. Para actualizar: `git pull && docker compose up -d --build`.
 
+> **Si venías de GymDrinks:** la base por defecto ahora es `Nepenthes` y el proyecto de Compose cambió de nombre, así que se crea un volumen nuevo y vacío. Para conservar tus datos, pon `DB_NAME=GymDrinks` en `.env` y levanta con `docker compose -p gymdrinks up -d --build`. Los usuarios deben volver a iniciar sesión una vez.
+
+## Seguridad
+
+- Dependencias auditadas por NuGet en cada build: una vulnerabilidad conocida rompe la compilación. Las transitivas vulnerables se fijan en [`backend/Directory.Packages.props`](backend/Directory.Packages.props).
+- Cada PR pasa por [apus-guard](.github/workflows/apus-guard.yml), que busca secretos escritos en el código.
+
 ## Reglas de negocio clave
 
 - Costo promedio ponderado en cada compra.
@@ -61,6 +70,7 @@ En `.env` pon `SITE_ADDRESS=tu-dominio.com`, `HTTP_PORT=80`, `HTTPS_PORT=443`, `
 backend/   Domain · Application · Infrastructure · Api · tests
 frontend/  Astro SSR con islas React
 deploy/    Caddyfile
+.github/   CI (apus-guard)
 ```
 
 ## Licencia
