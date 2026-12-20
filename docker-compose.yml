@@ -1,11 +1,11 @@
-name: gymdrinks
+name: nepenthes
 
 # Un solo punto de entrada (Caddy) sirve frontend y API bajo el mismo dominio,
 # así las cookies de sesión son de primer nivel y no hace falta CORS.
 # Base de datos, API y frontend solo son alcanzables dentro de la red interna.
 
 x-api-environment: &api-environment
-  ConnectionStrings__Database: "Server=db,1433;Database=${DB_NAME:-GymDrinks};User Id=sa;Password=${MSSQL_SA_PASSWORD:?Define MSSQL_SA_PASSWORD en .env};TrustServerCertificate=True;Encrypt=True"
+  ConnectionStrings__Database: "Server=db,1433;Database=${DB_NAME:-Nepenthes};User Id=sa;Password=${MSSQL_SA_PASSWORD:?Define MSSQL_SA_PASSWORD en .env};TrustServerCertificate=True;Encrypt=True"
   Jwt__SigningKey: ${JWT_SIGNING_KEY:?Define JWT_SIGNING_KEY en .env}
   Jwt__AccessTokenMinutes: ${JWT_ACCESS_TOKEN_MINUTES:-15}
   Auth__Cookies__Secure: ${COOKIE_SECURE:-true}
@@ -42,7 +42,7 @@ services:
 
   migrator:
     build: ./backend
-    image: gymdrinks-api:latest
+    image: nepenthes-api:latest
     command: ["migrate"]
     restart: "no"
     environment: *api-environment
@@ -52,7 +52,7 @@ services:
 
   api:
     build: ./backend
-    image: gymdrinks-api:latest
+    image: nepenthes-api:latest
     restart: unless-stopped
     environment: *api-environment
     depends_on:
@@ -61,7 +61,7 @@ services:
 
   web:
     build: ./frontend
-    image: gymdrinks-web:latest
+    image: nepenthes-web:latest
     restart: unless-stopped
     environment:
       API_INTERNAL_URL: http://api:8080

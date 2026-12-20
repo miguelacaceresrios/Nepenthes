@@ -1,4 +1,4 @@
-# Sorbo
+# Nepenthes
 
 Punto de venta e inventario para la barra de bebidas de un gimnasio: ventas en recepción, stock, proveedores, compras, ganancias y reportes.
 
@@ -28,11 +28,11 @@ Requiere CPU x86_64 y al menos 2 GB de RAM libres (SQL Server en Linux).
 
 ```bash
 # SQL Server
-docker run -d --name gymdrinks-sql -p 1433:1433 -e ACCEPT_EULA=Y -e MSSQL_PID=Express \
-  -e "MSSQL_SA_PASSWORD=GymDrinks_Dev_2026" mcr.microsoft.com/mssql/server:2022-latest
+docker run -d --name nepenthes-sql -p 1433:1433 -e ACCEPT_EULA=Y -e MSSQL_PID=Express \
+  -e "MSSQL_SA_PASSWORD=Nepenthes_Dev_2026" mcr.microsoft.com/mssql/server:2022-latest
 
 # API → http://localhost:5080 (migra y crea datos de prueba)
-cd backend && dotnet run --project src/GymDrinks.Api
+cd backend && dotnet run --project src/Nepenthes.Api
 
 # Frontend → http://localhost:4321
 cd frontend && npm install && npm run dev
@@ -40,7 +40,7 @@ cd frontend && npm install && npm run dev
 
 Usuarios de desarrollo: `admin` / `Admin12345` y `cajero` / `Cajero12345`.
 
-Tests: `cd backend && dotnet test --solution GymDrinks.slnx`
+Tests: `cd backend && dotnet test --solution Nepenthes.slnx`
 
 ## Producción
 

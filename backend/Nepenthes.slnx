@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Nepenthes.Api/Nepenthes.Api.csproj" />
+    <Project Path="src/Nepenthes.Application/Nepenthes.Application.csproj" />
+    <Project Path="src/Nepenthes.Domain/Nepenthes.Domain.csproj" />
+    <Project Path="src/Nepenthes.Infrastructure/Nepenthes.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Nepenthes.Application.Tests/Nepenthes.Application.Tests.csproj" />
+    <Project Path="tests/Nepenthes.Domain.Tests/Nepenthes.Domain.Tests.csproj" />
+  </Folder>
+</Solution>

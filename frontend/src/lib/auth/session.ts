@@ -8,8 +8,8 @@ export interface SessionUser {
   mustChangePassword: boolean;
 }
 
-export const ACCESS_COOKIE = 'gd_access';
-export const REFRESH_COOKIE = 'gd_refresh';
+export const ACCESS_COOKIE = 'np_access';
+export const REFRESH_COOKIE = 'np_refresh';
 
 const EXPIRY_MARGIN_MS = 5_000;
 

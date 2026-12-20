@@ -5,14 +5,14 @@ WORKDIR /src
 
 # Restaurar primero aprovecha la caché de capas mientras no cambien los proyectos.
 COPY global.json Directory.Build.props Directory.Packages.props ./
-COPY src/GymDrinks.Domain/GymDrinks.Domain.csproj src/GymDrinks.Domain/
-COPY src/GymDrinks.Application/GymDrinks.Application.csproj src/GymDrinks.Application/
-COPY src/GymDrinks.Infrastructure/GymDrinks.Infrastructure.csproj src/GymDrinks.Infrastructure/
-COPY src/GymDrinks.Api/GymDrinks.Api.csproj src/GymDrinks.Api/
-RUN dotnet restore src/GymDrinks.Api/GymDrinks.Api.csproj
+COPY src/Nepenthes.Domain/Nepenthes.Domain.csproj src/Nepenthes.Domain/
+COPY src/Nepenthes.Application/Nepenthes.Application.csproj src/Nepenthes.Application/
+COPY src/Nepenthes.Infrastructure/Nepenthes.Infrastructure.csproj src/Nepenthes.Infrastructure/
+COPY src/Nepenthes.Api/Nepenthes.Api.csproj src/Nepenthes.Api/
+RUN dotnet restore src/Nepenthes.Api/Nepenthes.Api.csproj
 
 COPY src/ src/
-RUN dotnet publish src/GymDrinks.Api/GymDrinks.Api.csproj -c Release -o /app --no-restore
+RUN dotnet publish src/Nepenthes.Api/Nepenthes.Api.csproj -c Release -o /app --no-restore
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
@@ -34,4 +34,4 @@ USER app
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
     CMD curl -fsS http://localhost:8080/api/health || exit 1
 
-ENTRYPOINT ["dotnet", "GymDrinks.Api.dll"]
+ENTRYPOINT ["dotnet", "Nepenthes.Api.dll"]

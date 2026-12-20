@@ -21,7 +21,7 @@ dist/
 .env
 .env.*
 !.env.example
-backend/src/GymDrinks.Api/appsettings.Local.json
+backend/src/Nepenthes.Api/appsettings.Local.json
 
 # SO
 .DS_Store
