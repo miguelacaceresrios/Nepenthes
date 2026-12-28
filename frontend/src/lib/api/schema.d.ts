@@ -4795,7 +4795,7 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /** @enum {unknown} */
-        AuditAction: "SaleVoided" | "PurchaseVoided" | "ProductPriceChanged" | "StockAdjusted" | "WasteRecorded" | "UserCreated" | "UserUpdated" | "UserRoleChanged" | "UserActivated" | "UserDeactivated" | "PasswordReset" | "LoginFailed" | "UserLockedOut" | "SettingsUpdated";
+        AuditAction: "SaleVoided" | "PurchaseVoided" | "ProductPriceChanged" | "StockAdjusted" | "WasteRecorded" | "UserCreated" | "UserUpdated" | "UserRoleChanged" | "UserActivated" | "UserDeactivated" | "PasswordReset" | "LoginFailed" | "UserLockedOut" | "SettingsUpdated" | "CashShiftClosed" | "CashMovementRecorded";
         AuditLogDto: {
             /** Format: int64 */
             id: number;
@@ -5338,6 +5338,69 @@ export interface components {
             paymentMethods: components["schemas"]["PaymentMethodBreakdown"][];
         };
         /** @enum {unknown} */
+        CashMovementDto: {
+            /** Format: int32 */
+            id: number;
+            /** Format: date-time */
+            occurredAt: string;
+            type: components["schemas"]["CashMovementType"];
+            /** Format: double */
+            amount: number;
+            reason: string;
+            userName: string;
+        };
+        CashMovementRequest: {
+            type: components["schemas"]["CashMovementType"];
+            /** Format: double */
+            amount: number;
+            reason: string;
+        };
+        CashMovementType: "In" | "Out" | "Refund";
+        CashShiftDetailDto: {
+            shift: components["schemas"]["CashShiftDto"];
+            totals: null | components["schemas"]["CashShiftMethodTotalDto"][];
+            movements: components["schemas"]["CashMovementDto"][];
+        };
+        CashShiftDto: {
+            /** Format: int32 */
+            id: number;
+            number: string;
+            /** Format: int32 */
+            cashierId: number;
+            cashierName: string;
+            /** Format: date-time */
+            openedAt: string;
+            /** Format: double */
+            openingAmount: number;
+            /** Format: int32 */
+            salesCount: number;
+            /** Format: date-time */
+            closedAt: null | string;
+            closedByName: null | string;
+            /** Format: double */
+            expectedAmount: null | number;
+            /** Format: double */
+            countedAmount: null | number;
+            /** Format: double */
+            difference: null | number;
+            note: null | string;
+        };
+        CashShiftMethodTotalDto: {
+            paymentMethod: components["schemas"]["PaymentMethod"];
+            /** Format: int32 */
+            salesCount: number;
+            /** Format: double */
+            total: number;
+        };
+        CloseCashShiftRequest: {
+            /** Format: double */
+            countedAmount: number;
+            note: null | string;
+        };
+        OpenCashShiftRequest: {
+            /** Format: double */
+            openingAmount: number;
+        };
         SaleStatus: "Completed" | "Voided";
         SaleSummaryDto: {
             /** Format: int32 */

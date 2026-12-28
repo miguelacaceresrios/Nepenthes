@@ -618,6 +618,119 @@ namespace Nepenthes.Infrastructure.Persistence.Migrations
                     b.ToTable("Suppliers", (string)null);
                 });
 
+            modelBuilder.Entity("Nepenthes.Domain.Sales.CashMovement", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("CashShiftId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("OccurredAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<int?>("SaleId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CashShiftId");
+
+                    b.HasIndex("SaleId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("CashMovements", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_CashMovements_Amount", "[Amount] > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Nepenthes.Domain.Sales.CashShift", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CashierId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ClosedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ClosedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("CountedAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("ExpectedAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<DateTime>("OpenedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("OpeningAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("SalesCount")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CashierId")
+                        .IsUnique()
+                        .HasFilter("[ClosedAt] IS NULL");
+
+                    b.HasIndex("ClosedByUserId");
+
+                    b.HasIndex("OpenedAt");
+
+                    b.HasIndex("CashierId", "OpenedAt");
+
+                    b.ToTable("CashShifts", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_CashShifts_Amounts", "[OpeningAmount] >= 0 AND [ExpectedAmount] >= 0 AND [SalesCount] >= 0");
+
+                            t.HasCheckConstraint("CK_CashShifts_CloseData", "[ClosedAt] IS NULL OR ([ClosedByUserId] IS NOT NULL AND [CountedAmount] IS NOT NULL)");
+                        });
+                });
+
             modelBuilder.Entity("Nepenthes.Domain.Sales.Sale", b =>
                 {
                     b.Property<int>("Id")
@@ -629,6 +742,9 @@ namespace Nepenthes.Infrastructure.Persistence.Migrations
                     b.Property<decimal?>("AmountReceived")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("CashShiftId")
+                        .HasColumnType("int");
 
                     b.Property<int>("CashierId")
                         .HasColumnType("int");
@@ -677,6 +793,8 @@ namespace Nepenthes.Infrastructure.Persistence.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CashShiftId");
 
                     b.HasIndex("ReplacesSaleId")
                         .IsUnique()
@@ -939,8 +1057,57 @@ namespace Nepenthes.Infrastructure.Persistence.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("Nepenthes.Domain.Sales.CashMovement", b =>
+                {
+                    b.HasOne("Nepenthes.Domain.Sales.CashShift", "CashShift")
+                        .WithMany("Movements")
+                        .HasForeignKey("CashShiftId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Nepenthes.Domain.Sales.Sale", "Sale")
+                        .WithMany()
+                        .HasForeignKey("SaleId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Nepenthes.Domain.Identity.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CashShift");
+
+                    b.Navigation("Sale");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Nepenthes.Domain.Sales.CashShift", b =>
+                {
+                    b.HasOne("Nepenthes.Domain.Identity.User", "Cashier")
+                        .WithMany()
+                        .HasForeignKey("CashierId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Nepenthes.Domain.Identity.User", "ClosedBy")
+                        .WithMany()
+                        .HasForeignKey("ClosedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Cashier");
+
+                    b.Navigation("ClosedBy");
+                });
+
             modelBuilder.Entity("Nepenthes.Domain.Sales.Sale", b =>
                 {
+                    b.HasOne("Nepenthes.Domain.Sales.CashShift", "CashShift")
+                        .WithMany()
+                        .HasForeignKey("CashShiftId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Nepenthes.Domain.Identity.User", "Cashier")
                         .WithMany()
                         .HasForeignKey("CashierId")
@@ -956,6 +1123,8 @@ namespace Nepenthes.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("VoidedByUserId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("CashShift");
 
                     b.Navigation("Cashier");
 
@@ -988,6 +1157,11 @@ namespace Nepenthes.Infrastructure.Persistence.Migrations
                     b.Navigation("Items");
 
                     b.Navigation("StockMovements");
+                });
+
+            modelBuilder.Entity("Nepenthes.Domain.Sales.CashShift", b =>
+                {
+                    b.Navigation("Movements");
                 });
 
             modelBuilder.Entity("Nepenthes.Domain.Sales.Sale", b =>

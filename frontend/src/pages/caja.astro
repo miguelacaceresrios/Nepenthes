@@ -1,0 +1,10 @@
+---
+import CashShifts from '@/components/cash/CashShifts';
+import AppLayout from '@/layouts/AppLayout.astro';
+
+const isAdmin = Astro.locals.user!.role === 'Admin';
+---
+
+<AppLayout title="Caja" description={isAdmin ? 'Turnos de todos los cajeros, con lo que sobró o faltó en cada cierre.' : 'Tus turnos de caja y cómo cerró cada uno.'}>
+  <CashShifts client:load isAdmin={isAdmin} />
+</AppLayout>

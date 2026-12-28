@@ -20,6 +20,8 @@ public interface IAppDbContext
     DbSet<StockAlert> StockAlerts { get; }
     DbSet<Sale> Sales { get; }
     DbSet<SaleItem> SaleItems { get; }
+    DbSet<CashShift> CashShifts { get; }
+    DbSet<CashMovement> CashMovements { get; }
     DbSet<Supplier> Suppliers { get; }
     DbSet<Purchase> Purchases { get; }
     DbSet<User> Users { get; }

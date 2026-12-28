@@ -12,8 +12,25 @@ export interface Producto {
   currentStock: number;
 }
 
-export const entrarComoCajero = (page: Page) => entrar(page, CAJERO, /\/pos$/);
-export const entrarComoAdmin = (page: Page) => entrar(page, ADMIN, /\/admin\/dashboard$/);
+/** Entra con un turno de caja abierto, que hace falta para vender. */
+export async function entrarComoCajero(page: Page) {
+  await entrarSinTurno(page);
+  await abrirTurno(page.request);
+  await page.reload();
+}
+
+export async function entrarComoAdmin(page: Page) {
+  await entrar(page, ADMIN, /\/admin\/dashboard$/);
+  await abrirTurno(page.request);
+}
+
+export const entrarSinTurno = (page: Page) => entrar(page, CAJERO, /\/pos$/);
+
+export async function abrirTurno(api: APIRequestContext) {
+  const respuesta = await api.post('/api/cash-shifts', { data: { openingAmount: 100_000 } });
+  // 409: ya estaba abierto.
+  expect([201, 409]).toContain(respuesta.status());
+}
 
 // El inicio de sesión admite 10 intentos por minuto: cada usuario entra una vez y sus cookies se reutilizan.
 const sesiones = new Map<string, Cookie[]>();

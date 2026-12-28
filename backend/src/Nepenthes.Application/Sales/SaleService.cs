@@ -8,6 +8,7 @@ using Nepenthes.Application.Common.Paging;
 using Nepenthes.Application.Common.Persistence;
 using Nepenthes.Application.Common.Time;
 using Nepenthes.Application.Inventory.Alerts;
+using Nepenthes.Application.Sales.CashShifts;
 using Nepenthes.Application.Sales.Tickets;
 using Nepenthes.Domain.Auditing;
 using Nepenthes.Domain.Common;
@@ -67,6 +68,8 @@ public sealed class SaleService(
                 await EnsureCanBeReplacedAsync(replacedSaleId, cashierId, cancellationToken);
             }
 
+            var shift = await db.RequireOpenShiftAsync(cashierId, cancellationToken);
+
             var productIds = request.Items.Select(item => item.ProductId).Distinct().ToList();
             var products = await db.Products
                 .Where(product => productIds.Contains(product.Id))
@@ -87,6 +90,7 @@ public sealed class SaleService(
                 request.ReplacesSaleId,
                 request.RequestId);
 
+            shift.RegisterSale(sale);
             db.Sales.Add(sale);
             await stockAlertEvaluator.EvaluateAsync(products.Values, cancellationToken);
             await db.SaveChangesAsync(cancellationToken);
@@ -147,6 +151,7 @@ public sealed class SaleService(
             var sale = await db.Sales
                 .Include(item => item.Items)
                 .ThenInclude(item => item.Product)
+                .Include(item => item.CashShift)
                 .FirstOrDefaultAsync(item => item.Id == id, cancellationToken)
                 ?? throw new NotFoundException("Venta", id);
 
@@ -162,6 +167,7 @@ public sealed class SaleService(
             }
 
             sale.Void(userId, request.Reason, now);
+            await ReturnPaymentAsync(sale, userId, now, cancellationToken);
 
             auditLogger.Record(
                 AuditAction.SaleVoided,
@@ -178,6 +184,23 @@ public sealed class SaleService(
         });
 
         return await GetAsync(id, cancellationToken);
+    }
+
+    /// <summary>
+    /// Si el turno de la venta sigue abierto, la venta sale de esa caja. Si ya cerró, su cuenta no se toca:
+    /// el efectivo sale del turno abierto de quien anula.
+    /// </summary>
+    private async Task ReturnPaymentAsync(Sale sale, int userId, DateTime now, CancellationToken cancellationToken)
+    {
+        if (sale.CashShift is { IsOpen: true } openShift)
+        {
+            openShift.RemoveSale(sale);
+        }
+        else if (sale.PaymentMethod == PaymentMethod.Cash)
+        {
+            var shift = await db.RequireOpenShiftAsync(userId, cancellationToken);
+            shift.RefundSale(sale, userId, now);
+        }
     }
 
     public async Task<SaleDetailDto> GetAsync(int id, CancellationToken cancellationToken)

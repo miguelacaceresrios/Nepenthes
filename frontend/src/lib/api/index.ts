@@ -46,6 +46,12 @@ export type SaleSummary = Schemas['SaleSummaryDto'];
 export type SaleDetail = Schemas['SaleDetailDto'];
 export type SaleSearchResult = Schemas['SaleSearchResult'];
 
+export type CashMovementType = Schemas['CashMovementType'];
+export type CashMovementRequest = Schemas['CashMovementRequest'];
+export type CashShift = Schemas['CashShiftDto'];
+export type CashShiftDetail = Schemas['CashShiftDetailDto'];
+export type CloseCashShiftRequest = Schemas['CloseCashShiftRequest'];
+
 export type Supplier = Schemas['SupplierDto'];
 export type SupplierOption = Schemas['SupplierOptionDto'];
 export type SaveSupplierRequest = Schemas['SaveSupplierRequest'];
@@ -169,6 +175,16 @@ export const api = {
     register: (body: RegisterSaleRequest) => apiRequest<SaleDetail>('/api/sales', json(body)),
     void: (id: number, reason: string) => apiRequest<SaleDetail>(`/api/sales/${id}/void`, json({ reason })),
     ticketUrl: (id: number, download = false) => buildUrl(`/api/sales/${id}/ticket`, { download: download || undefined }),
+  },
+
+  cashShifts: {
+    /** Nulo si el usuario no tiene un turno abierto (la API responde 204). */
+    current: async () => (await apiRequest<CashShift | undefined>('/api/cash-shifts/current')) ?? null,
+    search: (query: PageQuery & DateRangeQuery & { cashierId?: number }) => apiRequest<Page<CashShift>>('/api/cash-shifts', { query }),
+    get: (id: number) => apiRequest<CashShiftDetail>(`/api/cash-shifts/${id}`),
+    open: (openingAmount: number) => apiRequest<CashShift>('/api/cash-shifts', json({ openingAmount })),
+    addMovement: (body: CashMovementRequest) => apiRequest<CashShiftDetail>('/api/cash-shifts/current/movements', json(body)),
+    close: (id: number, body: CloseCashShiftRequest) => apiRequest<CashShiftDetail>(`/api/cash-shifts/${id}/close`, json(body)),
   },
 
   suppliers: {

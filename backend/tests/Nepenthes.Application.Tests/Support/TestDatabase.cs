@@ -7,12 +7,14 @@ using Nepenthes.Application.Purchasing.Purchases;
 using Nepenthes.Application.Reports;
 using Nepenthes.Application.Reports.Export;
 using Nepenthes.Application.Sales;
+using Nepenthes.Application.Sales.CashShifts;
 using Nepenthes.Application.Sales.Tickets;
 using Nepenthes.Application.Common.Contracts;
 using Nepenthes.Domain.Catalog;
 using Nepenthes.Domain.Identity;
 using Nepenthes.Domain.Inventory;
 using Nepenthes.Domain.Purchasing;
+using Nepenthes.Domain.Sales;
 using Nepenthes.Domain.Settings;
 using Nepenthes.Infrastructure.Persistence;
 using Microsoft.Data.Sqlite;
@@ -23,11 +25,14 @@ using Microsoft.Extensions.Time.Testing;
 namespace Nepenthes.Application.Tests.Support;
 
 /// <summary>
-/// Base SQLite en memoria con el modelo real de EF Core, un administrador, un cajero y un catálogo mínimo.
+/// Base SQLite en memoria con el modelo real de EF Core, un catálogo mínimo, y un administrador y un cajero
+/// que ya abrieron su turno de caja con <see cref="OpeningAmount"/>.
 /// </summary>
 public sealed class TestDatabase : IAsyncDisposable
 {
     public static readonly DateTimeOffset StartTime = new(2026, 3, 10, 15, 0, 0, TimeSpan.Zero);
+
+    public const decimal OpeningAmount = 50_000m;
 
     private readonly SqliteConnection _connection;
 
@@ -95,6 +100,9 @@ public sealed class TestDatabase : IAsyncDisposable
         Microsoft.Extensions.Options.Options.Create(new SalesOptions { CashierVoidWindowMinutes = cashierVoidWindowMinutes }),
         Time);
 
+    public CashShiftService CreateCashShiftService() =>
+        new(Context, CurrentUser, CreateAuditLogger(), CreateCalendar(), Time);
+
     public PurchaseService CreatePurchaseService() =>
         new(Context, CurrentUser, CreateAuditLogger(), new StockAlertEvaluator(Context, Time), Time);
 
@@ -123,6 +131,11 @@ public sealed class TestDatabase : IAsyncDisposable
         Context.BusinessSettings.Add(new BusinessSettings(
             new BusinessSettingsDetails("Gym de prueba", null, null, null, "COP", "America/Bogota", null),
             Time.GetUtcNow().UtcDateTime));
+        await Context.SaveChangesAsync();
+
+        Context.CashShifts.AddRange(
+            CashShift.Open(admin.Id, OpeningAmount, Time.GetUtcNow().UtcDateTime),
+            CashShift.Open(cashier.Id, OpeningAmount, Time.GetUtcNow().UtcDateTime));
         await Context.SaveChangesAsync();
 
         AdminId = admin.Id;

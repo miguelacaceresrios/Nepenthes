@@ -12,6 +12,7 @@ using Nepenthes.Application.Purchasing.Purchases;
 using Nepenthes.Application.Purchasing.Suppliers;
 using Nepenthes.Application.Reports;
 using Nepenthes.Application.Sales;
+using Nepenthes.Application.Sales.CashShifts;
 using Nepenthes.Application.Settings;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -38,6 +39,7 @@ public static class DependencyInjection
         services.AddScoped<InventoryMovementService>();
         services.AddScoped<StockAlertService>();
         services.AddScoped<SaleService>();
+        services.AddScoped<CashShiftService>();
         services.AddScoped<SupplierService>();
         services.AddScoped<PurchaseService>();
         services.AddScoped<AuthService>();

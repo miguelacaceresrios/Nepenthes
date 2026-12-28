@@ -1,5 +1,6 @@
 import type {
   AuditAction,
+  CashMovementType,
   MovementType,
   PaymentMethod,
   PurchaseStatus,
@@ -17,6 +18,12 @@ export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
 export const SALE_STATUS_LABELS: Record<SaleStatus, string> = {
   Completed: 'Completada',
   Voided: 'Anulada',
+};
+
+export const CASH_MOVEMENT_LABELS: Record<CashMovementType, string> = {
+  In: 'Entrada',
+  Out: 'Salida',
+  Refund: 'Devolución',
 };
 
 export const PURCHASE_STATUS_LABELS: Record<PurchaseStatus, string> = {
@@ -61,4 +68,6 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   LoginFailed: 'Inicio de sesión fallido',
   UserLockedOut: 'Cuenta bloqueada',
   SettingsUpdated: 'Configuración modificada',
+  CashShiftClosed: 'Turno de caja cerrado',
+  CashMovementRecorded: 'Movimiento de caja',
 };

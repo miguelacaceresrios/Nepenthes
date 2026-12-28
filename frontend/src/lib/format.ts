@@ -101,3 +101,16 @@ export function startOfMonth(date: string): string {
 export function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000) + 1;
 }
+
+/**
+ * Lee un monto escrito a mano. Sin decimales (COP), punto y coma solo separan miles: «10.000» son diez mil.
+ * Con decimales, el último separador seguido de una o dos cifras es el decimal.
+ */
+export function parseMoney(text: string, decimals: number): number | null {
+  const cleaned = text.replace(/[^\d.,]/g, '');
+  if (!/\d/.test(cleaned)) return null;
+  if (decimals === 0) return Number(cleaned.replace(/[.,]/g, ''));
+
+  const match = /^(.*)[.,](\d{1,2})$/.exec(cleaned);
+  return match ? Number(`${match[1]!.replace(/[.,]/g, '') || '0'}.${match[2]}`) : Number(cleaned.replace(/[.,]/g, ''));
+}

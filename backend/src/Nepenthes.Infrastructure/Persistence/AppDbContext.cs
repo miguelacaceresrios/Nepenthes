@@ -23,6 +23,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, TimePro
     public DbSet<StockAlert> StockAlerts => Set<StockAlert>();
     public DbSet<Sale> Sales => Set<Sale>();
     public DbSet<SaleItem> SaleItems => Set<SaleItem>();
+    public DbSet<CashShift> CashShifts => Set<CashShift>();
+    public DbSet<CashMovement> CashMovements => Set<CashMovement>();
     public DbSet<Supplier> Suppliers => Set<Supplier>();
     public DbSet<Purchase> Purchases => Set<Purchase>();
     public DbSet<User> Users => Set<User>();
@@ -57,12 +59,14 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, TimePro
         {
             modelBuilder.Entity<Product>().Property(product => product.RowVersion).IsRowVersion();
             modelBuilder.Entity<Sale>().Property(sale => sale.RowVersion).IsRowVersion();
+            modelBuilder.Entity<CashShift>().Property(shift => shift.RowVersion).IsRowVersion();
             modelBuilder.Entity<Purchase>().Property(purchase => purchase.RowVersion).IsRowVersion();
         }
         else
         {
             modelBuilder.Entity<Product>().Ignore(product => product.RowVersion);
             modelBuilder.Entity<Sale>().Ignore(sale => sale.RowVersion);
+            modelBuilder.Entity<CashShift>().Ignore(shift => shift.RowVersion);
             modelBuilder.Entity<Purchase>().Ignore(purchase => purchase.RowVersion);
         }
     }

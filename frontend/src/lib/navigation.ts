@@ -1,4 +1,5 @@
 import {
+  Banknote,
   BarChart3,
   ClipboardList,
   History,
@@ -32,6 +33,7 @@ const OPERATIONS: NavSection = {
   items: [
     { label: 'Punto de venta', href: '/pos', icon: ShoppingCart },
     { label: 'Ventas', href: '/ventas', icon: History },
+    { label: 'Caja', href: '/caja', icon: Banknote },
     { label: 'Consulta de stock', href: '/stock', icon: PackageSearch },
   ],
 };

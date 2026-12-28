@@ -16,4 +16,6 @@ public enum AuditAction
     LoginFailed = 12,
     UserLockedOut = 13,
     SettingsUpdated = 14,
+    CashShiftClosed = 15,
+    CashMovementRecorded = 16,
 }

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Banknote, CreditCard, Landmark, Minus, Plus, Printer, RotateCcw, ShoppingCart, Trash2, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { OpenShiftForm, ShiftActions, useCurrentShift } from '@/components/cash/CurrentShift';
 import { withProviders } from '@/components/providers/AppProviders';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -10,6 +11,7 @@ import { Input } from '@/components/ui/Form';
 import { api, type PaymentMethod, type PosProduct, type SaleDetail } from '@/lib/api';
 import { ApiError, errorMessage } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
+import { parseMoney } from '@/lib/format';
 import { useSettings } from '@/lib/hooks';
 import { PAYMENT_METHOD_LABELS } from '@/lib/labels';
 import { newRequestId } from '@/lib/requestId';
@@ -28,13 +30,6 @@ const PAYMENT_METHODS: Array<{ id: PaymentMethod; icon: typeof Banknote; shortcu
 
 function normalize(text: string): string {
   return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
-}
-
-function parseAmount(value: string): number | null {
-  const cleaned = value.replace(/[^\d,.]/g, '').replace(',', '.');
-  if (!cleaned) return null;
-  const amount = Number(cleaned);
-  return Number.isFinite(amount) ? amount : null;
 }
 
 /** Montos sugeridos para pago en efectivo: exacto y redondeos a billetes habituales. */
@@ -57,6 +52,7 @@ function PosTerminalContent({ correctionSaleId }: { correctionSaleId?: number })
   const [completedSale, setCompletedSale] = useState<SaleDetail | null>(null);
   const [replacesSaleId, setReplacesSaleId] = useState<number | undefined>(correctionSaleId);
 
+  const shiftQuery = useCurrentShift();
   const productsQuery = useQuery({ queryKey: ['products', 'pos'], queryFn: api.products.pos, refetchInterval: 60_000 });
   const categoriesQuery = useQuery({ queryKey: ['categories', 'active'], queryFn: () => api.categories.list(false) });
   const correctionQuery = useQuery({
@@ -87,7 +83,7 @@ function PosTerminalContent({ correctionSaleId }: { correctionSaleId?: number })
 
   const total = lines.reduce((sum, line) => sum + line.product.salePrice * line.quantity, 0);
   const unitCount = lines.reduce((sum, line) => sum + line.quantity, 0);
-  const amountReceived = paymentMethod === 'Cash' ? parseAmount(amountReceivedText) : null;
+  const amountReceived = paymentMethod === 'Cash' ? parseMoney(amountReceivedText, settings.currencyDecimals) : null;
   const change = amountReceived !== null ? amountReceived - total : null;
   const exceedsStock = lines.some((line) => line.quantity > line.product.currentStock);
   const insufficientCash = amountReceived !== null && amountReceived < total;
@@ -132,13 +128,16 @@ function PosTerminalContent({ correctionSaleId }: { correctionSaleId?: number })
     },
     onError: (error) => {
       toast.error(errorMessage(error));
+      if (error instanceof ApiError && error.code === 'cash_shift.required') {
+        void queryClient.invalidateQueries({ queryKey: ['cash-shifts'] });
+      }
       if (error instanceof ApiError && error.code === 'inventory.insufficient_stock') {
         void queryClient.invalidateQueries({ queryKey: ['products', 'pos'] });
       }
     },
   });
 
-  const canCharge = lines.length > 0 && !exceedsStock && !insufficientCash && !saleMutation.isPending;
+  const canCharge = Boolean(shiftQuery.data) && lines.length > 0 && !exceedsStock && !insufficientCash && !saleMutation.isPending;
 
   const addProduct = useCallback(
     (product: PosProduct) => {
@@ -230,6 +229,8 @@ function PosTerminalContent({ correctionSaleId }: { correctionSaleId?: number })
 
   const categories = categoriesQuery.data ?? [];
 
+  if (shiftQuery.data === null) return <OpenShiftForm />;
+
   return (
     <div className="grid grid-cols-1 gap-4 lg:h-[calc(100dvh-5.5rem)] lg:grid-cols-[minmax(0,1fr)_400px]">
       {/* Catálogo */}
@@ -237,7 +238,8 @@ function PosTerminalContent({ correctionSaleId }: { correctionSaleId?: number })
         <div className="space-y-3 border-b border-stone-100 p-4">
           <div className="flex items-center gap-3">
             <h1 className="text-lg font-semibold text-stone-900">Punto de venta</h1>
-            <span className="hidden text-xs text-stone-400 md:inline">F2 buscar · F6/F7/F8 método de pago · F9 cobrar</span>
+            <span className="hidden text-xs text-stone-400 2xl:inline">F2 buscar · F6/F7/F8 método de pago · F9 cobrar</span>
+            {shiftQuery.data && <ShiftActions shift={shiftQuery.data} className="ml-auto" />}
           </div>
           <SearchInput
             inputRef={searchRef}

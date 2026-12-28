@@ -25,6 +25,11 @@ public sealed class Sale
     public DateTime SoldAt { get; private set; }
     public int CashierId { get; private set; }
     public User Cashier { get; private set; } = null!;
+
+    /// <summary>Turno en que se cobró. Es nulo en las ventas anteriores a que existieran los turnos.</summary>
+    public int? CashShiftId { get; private set; }
+    public CashShift? CashShift { get; private set; }
+
     public PaymentMethod PaymentMethod { get; private set; }
     public decimal Total { get; private set; }
     public decimal? AmountReceived { get; private set; }
@@ -128,6 +133,8 @@ public sealed class Sale
         VoidedAt = voidedAt;
         VoidReason = trimmedReason;
     }
+
+    internal void AssignTo(CashShift shift) => CashShift = shift;
 
     private void RegisterPayment(PaymentMethod paymentMethod, decimal? amountReceived)
     {
