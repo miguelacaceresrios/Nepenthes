@@ -645,6 +645,9 @@ namespace Nepenthes.Infrastructure.Persistence.Migrations
                     b.Property<int?>("ReplacesSaleId")
                         .HasColumnType("int");
 
+                    b.Property<Guid?>("RequestId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .IsRequired()
@@ -678,6 +681,10 @@ namespace Nepenthes.Infrastructure.Persistence.Migrations
                     b.HasIndex("ReplacesSaleId")
                         .IsUnique()
                         .HasFilter("[ReplacesSaleId] IS NOT NULL");
+
+                    b.HasIndex("RequestId")
+                        .IsUnique()
+                        .HasFilter("[RequestId] IS NOT NULL");
 
                     b.HasIndex("SoldAt");
 

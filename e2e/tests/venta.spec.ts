@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
 import { entrarComoAdmin, entrarComoCajero, producto } from './apoyo';
 
 test('un cajero vende con efectivo, imprime el ticket y anula la venta', async ({ page }) => {
@@ -31,6 +32,38 @@ test('un cajero vende con efectivo, imprime el ticket y anula la venta', async (
   await anular.getByRole('button', { name: 'Anular venta' }).click();
   await expect(page.getByRole('row', { name: new RegExp(numero) }).getByText('Anulada')).toBeVisible();
   expect((await producto(page.request, 'AGU-600')).currentStock).toBe(antes.currentStock);
+});
+
+test('si se pierde la respuesta del cobro, volver a cobrar no duplica la venta', async ({ page }) => {
+  await entrarComoCajero(page);
+  const antes = await producto(page.request, 'AGU-1500');
+  await page.getByRole('button', { name: /Agua sin gas 1\.5/ }).click();
+
+  // La venta llega al servidor, pero la red se corta antes de la respuesta.
+  let registrada = '';
+  await page.route('**/api/sales', async (route) => {
+    const respuesta = await route.fetch();
+    registrada = ((await respuesta.json()) as { number: string }).number;
+    await route.abort('connectionreset');
+  }, { times: 1 });
+  await page.getByRole('button', { name: /^Cobrar/ }).click();
+  await expect(page.getByText(/No hay conexión con el servidor/)).toBeVisible();
+
+  await page.getByRole('button', { name: /^Cobrar/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Venta registrada' }).getByText(registrada)).toBeVisible();
+  expect((await producto(page.request, 'AGU-1500')).currentStock).toBe(antes.currentStock - 1);
+});
+
+test('ocho envíos simultáneos del mismo cobro crean una sola venta', async ({ page }) => {
+  await entrarComoCajero(page);
+  const antes = await producto(page.request, 'GAT-500-UVA');
+  const data = { items: [{ productId: antes.id, quantity: antes.currentStock }], paymentMethod: 'Card', amountReceived: null, replacesSaleId: null, requestId: randomUUID() };
+  const respuestas = await Promise.all(Array.from({ length: 8 }, () => page.request.post('/api/sales', { data })));
+
+  expect(respuestas.map((r) => r.status())).toEqual(Array(8).fill(201));
+  const ids = await Promise.all(respuestas.map(async (r) => ((await r.json()) as { id: number }).id));
+  expect(new Set(ids).size).toBe(1);
+  expect((await producto(page.request, 'GAT-500-UVA')).currentStock).toBe(0);
 });
 
 test('un cajero no puede entrar a la administración', async ({ page }) => {

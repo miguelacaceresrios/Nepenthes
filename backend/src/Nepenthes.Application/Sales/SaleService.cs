@@ -10,6 +10,7 @@ using Nepenthes.Application.Common.Time;
 using Nepenthes.Application.Inventory.Alerts;
 using Nepenthes.Application.Sales.Tickets;
 using Nepenthes.Domain.Auditing;
+using Nepenthes.Domain.Common;
 using Nepenthes.Domain.Identity;
 using Nepenthes.Domain.Sales;
 using Microsoft.EntityFrameworkCore;
@@ -29,9 +30,35 @@ public sealed class SaleService(
 {
     private TimeSpan CashierVoidWindow => TimeSpan.FromMinutes(salesOptions.Value.CashierVoidWindowMinutes);
 
+    /// <summary>
+    /// Registra la venta. Si llega otra vez el mismo <see cref="RegisterSaleRequest.RequestId"/>, por ejemplo
+    /// porque se perdió la respuesta, devuelve la venta ya registrada sin volver a descontar stock.
+    /// </summary>
     public async Task<SaleDetailDto> RegisterAsync(RegisterSaleRequest request, CancellationToken cancellationToken)
     {
-        var saleId = await ConcurrencyRetry.ExecuteAsync(db, async () =>
+        int saleId;
+        try
+        {
+            saleId = await FindByRequestAsync(request, cancellationToken) ?? await CreateAsync(request, cancellationToken);
+        }
+        catch (Exception exception) when (request.RequestId is not null && exception is (DomainException or AppException or DbUpdateException))
+        {
+            // Dos envíos simultáneos del mismo cobro: el segundo choca con el índice único, o con el stock
+            // que acaba de gastar el primero. Si el primero quedó registrado, esa es la respuesta.
+            db.ChangeTracker.Clear();
+            if (await FindByRequestAsync(request, cancellationToken) is not { } registeredId)
+            {
+                throw;
+            }
+
+            saleId = registeredId;
+        }
+
+        return await GetAsync(saleId, cancellationToken);
+    }
+
+    private Task<int> CreateAsync(RegisterSaleRequest request, CancellationToken cancellationToken) =>
+        ConcurrencyRetry.ExecuteAsync(db, async () =>
         {
             var cashierId = currentUser.RequireUserId();
 
@@ -57,7 +84,8 @@ public sealed class SaleService(
                 request.Items.Select(item => new SaleLine(products[item.ProductId], item.Quantity)),
                 request.PaymentMethod,
                 request.AmountReceived,
-                request.ReplacesSaleId);
+                request.ReplacesSaleId,
+                request.RequestId);
 
             db.Sales.Add(sale);
             await stockAlertEvaluator.EvaluateAsync(products.Values, cancellationToken);
@@ -66,7 +94,50 @@ public sealed class SaleService(
             return sale.Id;
         });
 
-        return await GetAsync(saleId, cancellationToken);
+    private async Task<int?> FindByRequestAsync(RegisterSaleRequest request, CancellationToken cancellationToken)
+    {
+        if (request.RequestId is not { } requestId)
+        {
+            return null;
+        }
+
+        var sale = await db.Sales
+            .AsNoTracking()
+            .Where(item => item.RequestId == requestId)
+            .Select(item => new
+            {
+                item.Id,
+                item.CashierId,
+                item.PaymentMethod,
+                item.AmountReceived,
+                item.Total,
+                Items = item.Items.Select(line => new { line.ProductId, line.Quantity }).ToList(),
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (sale is null)
+        {
+            return null;
+        }
+
+        if (sale.CashierId != currentUser.RequireUserId())
+        {
+            throw new ConflictException("sale.request_reused", "El identificador de este cobro ya fue usado. Vacía la venta e intenta de nuevo.");
+        }
+
+        var requested = request.Items
+            .GroupBy(item => item.ProductId)
+            .ToDictionary(group => group.Key, group => group.Sum(item => item.Quantity));
+        var isSameSale = sale.PaymentMethod == request.PaymentMethod
+            && (request.PaymentMethod != PaymentMethod.Cash || sale.AmountReceived == (request.AmountReceived ?? sale.Total))
+            && sale.Items.Count == requested.Count
+            && sale.Items.All(line => requested.GetValueOrDefault(line.ProductId) == line.Quantity);
+
+        return isSameSale
+            ? sale.Id
+            : throw new ConflictException(
+                "sale.request_reused",
+                $"Este cobro ya quedó registrado como {Sale.FormatNumber(sale.Id)}. Revísalo en Mis ventas y vacía la venta actual antes de hacer otra.");
     }
 
     public async Task<SaleDetailDto> VoidAsync(int id, VoidSaleRequest request, CancellationToken cancellationToken)
