@@ -6,7 +6,7 @@ internal static class SampleCatalog
     public static readonly (string Name, string Description)[] Categories =
     [
         ("Agua", "Agua embotellada con y sin gas"),
-        ("Nepenthesntes", "Bebidas isotónicas y con electrolitos"),
+        ("Hidratantes", "Bebidas isotónicas y con electrolitos"),
         ("Energéticas", "Bebidas energizantes"),
         ("Proteína lista para tomar", "Batidos de proteína en envase cerrado"),
         ("Bebidas funcionales", "Bebidas con vitaminas y otros añadidos"),
@@ -30,10 +30,10 @@ internal static class SampleCatalog
         new("AGU-600", "7702000000011", "Agua sin gas 600 ml", "Agua", "Nestlé Pure Life", "Botella", 1200m, 2500m, 24, 96, 10),
         new("AGU-GAS-600", "7702000000028", "Agua con gas 600 ml", "Agua", "Nestlé Pure Life", "Botella", 1600m, 3000m, 12, 36, 3),
         new("AGU-1500", "7702000000035", "Agua sin gas 1.5 L", "Agua", "Nestlé Pure Life", "Botella", 2300m, 4500m, 6, 18, 2),
-        new("GAT-500-NAR", "7702000000042", "Gatorade Naranja 500 ml", "Nepenthesntes", "Gatorade", "Botella", 2800m, 4500m, 12, 48, 7),
-        new("GAT-500-UVA", "7702000000059", "Gatorade Uva 500 ml", "Nepenthesntes", "Gatorade", "Botella", 2800m, 4500m, 12, 40, 5),
-        new("POW-500-MOR", "7702000000066", "Powerade Mora Azul 500 ml", "Nepenthesntes", "Powerade", "Botella", 2600m, 4200m, 12, 36, 4),
-        new("ELE-625-COCO", "7702000000073", "Electrolit Coco 625 ml", "Nepenthesntes", "Electrolit", "Botella", 5200m, 8000m, 8, 24, 3),
+        new("GAT-500-NAR", "7702000000042", "Gatorade Naranja 500 ml", "Hidratantes", "Gatorade", "Botella", 2800m, 4500m, 12, 48, 7),
+        new("GAT-500-UVA", "7702000000059", "Gatorade Uva 500 ml", "Hidratantes", "Gatorade", "Botella", 2800m, 4500m, 12, 40, 5),
+        new("POW-500-MOR", "7702000000066", "Powerade Mora Azul 500 ml", "Hidratantes", "Powerade", "Botella", 2600m, 4200m, 12, 36, 4),
+        new("ELE-625-COCO", "7702000000073", "Electrolit Coco 625 ml", "Hidratantes", "Electrolit", "Botella", 5200m, 8000m, 8, 24, 3),
         new("RB-250", "7702000000080", "Red Bull 250 ml", "Energéticas", "Red Bull", "Lata", 5200m, 8000m, 12, 36, 5),
         new("RB-250-SF", "7702000000097", "Red Bull Sugar Free 250 ml", "Energéticas", "Red Bull", "Lata", 5200m, 8000m, 6, 8, 2),
         new("MON-473", "7702000000103", "Monster Energy 473 ml", "Energéticas", "Monster Energy", "Lata", 5800m, 9000m, 10, 30, 4),

@@ -21,9 +21,9 @@ public sealed class CatalogServiceTests
         var brands = await new BrandService(database.Context).ListAsync(includeInactive: true, cancellationToken);
         var units = await new UnitOfMeasureService(database.Context).ListAsync(includeInactive: true, cancellationToken);
 
-        active.Select(category => category.Name).ShouldBe(["Nepenthesntes"]);
-        all.Select(category => category.Name).ShouldBe(["Agua", "Nepenthesntes"]);
-        all.Single(category => category.Name == "Nepenthesntes").ProductCount.ShouldBe(1);
+        active.Select(category => category.Name).ShouldBe(["Hidratantes"]);
+        all.Select(category => category.Name).ShouldBe(["Agua", "Hidratantes"]);
+        all.Single(category => category.Name == "Hidratantes").ProductCount.ShouldBe(1);
         brands.ShouldHaveSingleItem().ProductCount.ShouldBe(1);
         units.ShouldHaveSingleItem().ProductCount.ShouldBe(1);
     }
@@ -34,6 +34,6 @@ public sealed class CatalogServiceTests
         await using var database = await TestDatabase.CreateAsync();
 
         await Should.ThrowAsync<ConflictException>(() =>
-            new CategoryService(database.Context).CreateAsync(new SaveCategoryRequest(" Nepenthesntes ", null), TestContext.Current.CancellationToken));
+            new CategoryService(database.Context).CreateAsync(new SaveCategoryRequest(" Hidratantes ", null), TestContext.Current.CancellationToken));
     }
 }

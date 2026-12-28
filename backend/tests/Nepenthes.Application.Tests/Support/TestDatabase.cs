@@ -115,7 +115,7 @@ public sealed class TestDatabase : IAsyncDisposable
     {
         var admin = new User("Admin", "admin", "hash", UserRole.Admin);
         var cashier = new User("Cajero", "cajero", "hash", UserRole.Cashier);
-        var category = new Category("Nepenthesntes", null);
+        var category = new Category("Hidratantes", null);
         var brand = new Brand("Marca");
         var unit = new UnitOfMeasure("Botella", "bot");
 
