@@ -278,7 +278,7 @@ function PosTerminalContent({ correctionSaleId }: { correctionSaleId?: number })
                       <span className="mt-0.5 truncate text-xs text-stone-500">
                         {product.brandName} · {product.unitOfMeasureAbbreviation}
                       </span>
-                      <span className="mt-auto flex items-end justify-between gap-2 pt-3">
+                      <span className="mt-auto flex flex-wrap items-end justify-between gap-x-2 gap-y-1 pt-3">
                         <span className="text-base font-semibold text-stone-900">{money(product.salePrice)}</span>
                         <StockBadge stock={product.currentStock} minimum={product.minimumStock} />
                       </span>
