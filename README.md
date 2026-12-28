@@ -1,10 +1,14 @@
 # Nepenthes
 
+[![CI](https://github.com/miguelacaceresrios/Nepenthes/actions/workflows/ci.yml/badge.svg)](https://github.com/miguelacaceresrios/Nepenthes/actions/workflows/ci.yml)
+
 Punto de venta e inventario para la barra de bebidas de un gimnasio: ventas en recepción, stock, proveedores, compras, ganancias y reportes.
 
 > El nombre viene de *Nepenthes*, la planta jarra: su cuerpo es un recipiente lleno de líquido.
 
 **Stack:** .NET 10 + EF Core 10 + SQL Server 2022 · Astro 7 (SSR) + React 19 + Tailwind 4 · Docker Compose + Caddy (HTTPS automático).
+
+![Punto de venta](docs/venta.webp)
 
 ## Qué hace
 
@@ -14,6 +18,10 @@ Punto de venta e inventario para la barra de bebidas de un gimnasio: ventas en r
 - **Compras y proveedores:** las compras suman stock y recalculan el costo promedio.
 - **Reportes:** dashboard, ventas, más vendidos, ganancia bruta/neta, rotación; exporta a Excel y PDF.
 - **Usuarios y auditoría:** roles Administrador y Cajero, bloqueo por intentos fallidos, registro de acciones sensibles.
+
+![Movimientos de inventario](docs/inventario.webp)
+
+![Reportes](docs/reportes.webp)
 
 ## Inicio rápido (Docker)
 
@@ -42,7 +50,22 @@ cd frontend && npm install && npm run dev
 
 Usuarios de desarrollo: `admin` / `Admin12345` y `cajero` / `Cajero12345`.
 
-Tests: `cd backend && dotnet test --solution Nepenthes.slnx`
+## Pruebas
+
+```bash
+cd backend && dotnet test --solution Nepenthes.slnx   # reglas de negocio y casos de uso
+
+# De extremo a extremo, con el sistema ya levantado en Docker y la base recién creada
+cd e2e && npm ci && npx playwright install chromium && npm test
+```
+
+En cada push, el CI levanta el sistema completo (Caddy, web, API y SQL Server) y comprueba en un navegador que:
+
+- un cajero vende con el lector, recibe el cambio correcto, obtiene el ticket en PDF y anula la venta, y el stock vuelve;
+- un cajero no entra a la administración ni a la API de usuarios;
+- doce ventas simultáneas del mismo producto venden todo lo que hay y ni una unidad más.
+
+La última existe porque falló: el reintento por concurrencia se rendía al tercer choque y perdía ventas con stock disponible. Las pruebas con SQLite no podían verlo, porque `rowversion` solo existe en SQL Server.
 
 ## Producción
 
@@ -60,7 +83,7 @@ En `.env` pon `SITE_ADDRESS=tu-dominio.com`, `HTTP_PORT=80`, `HTTPS_PORT=443`, `
 - Costo promedio ponderado en cada compra.
 - Las ventas no se editan: se anulan (con motivo y auditoría) o se corrigen con una venta nueva.
 - El cajero solo anula sus ventas durante 30 minutos; el administrador, cualquiera.
-- El stock nunca queda negativo.
+- El stock nunca queda negativo, aunque varias cajas vendan lo mismo a la vez.
 - Ganancia neta = ingresos − costo vendido − mermas − ajustes negativos.
 - Fechas en UTC; los reportes usan la zona horaria del negocio (por defecto `America/Bogota`, moneda COP).
 
@@ -70,7 +93,8 @@ En `.env` pon `SITE_ADDRESS=tu-dominio.com`, `HTTP_PORT=80`, `HTTPS_PORT=443`, `
 backend/   Domain · Application · Infrastructure · Api · tests
 frontend/  Astro SSR con islas React
 deploy/    Caddyfile
-.github/   CI (apus-guard)
+e2e/       Playwright contra el sistema completo
+.github/   CI (pruebas y apus-guard)
 ```
 
 ## Licencia
