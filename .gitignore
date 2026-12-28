@@ -26,3 +26,7 @@ backend/src/Nepenthes.Api/appsettings.Local.json
 # SO
 .DS_Store
 Thumbs.db
+
+# Pruebas de extremo a extremo
+test-results/
+capturas/

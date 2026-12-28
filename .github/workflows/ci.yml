@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: backend/global.json
+      - run: dotnet build Nepenthes.slnx -c Release
+      - run: dotnet test --solution Nepenthes.slnx -c Release --no-build
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+
+  # Lo mismo que en producción: Caddy, web, API y SQL Server en Docker Compose.
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+      - name: Levantar el sistema con datos de ejemplo
+        run: |
+          sed "s|^JWT_SIGNING_KEY=.*|JWT_SIGNING_KEY=$(openssl rand -hex 32)|" .env.example > .env
+          docker compose up -d --build --wait --wait-timeout 300 api web proxy
+          curl --retry 30 --retry-delay 2 --retry-all-errors -sf -o /dev/null http://localhost:8080/login
+      - run: npm ci
+        working-directory: e2e
+      - run: npx playwright install --with-deps chromium
+        working-directory: e2e
+      - run: npm test
+        working-directory: e2e
+        env:
+          CAPTURAS: '1'
+      - if: failure()
+        run: docker compose logs --tail 80 api web migrator
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas
+          path: e2e/capturas
+          if-no-files-found: ignore
