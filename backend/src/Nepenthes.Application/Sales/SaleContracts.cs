@@ -9,7 +9,8 @@ public sealed record RegisterSaleRequest(
     IReadOnlyList<SaleItemRequest> Items,
     PaymentMethod PaymentMethod,
     decimal? AmountReceived,
-    int? ReplacesSaleId);
+    int? ReplacesSaleId,
+    Guid? RequestId = null);
 
 public sealed record SaleItemRequest(int ProductId, int Quantity);
 
@@ -92,6 +93,10 @@ public sealed class RegisterSaleRequestValidator : AbstractValidator<RegisterSal
             .GreaterThan(0)
             .When(request => request.ReplacesSaleId is not null)
             .WithName("venta corregida");
+
+        RuleFor(request => request.RequestId)
+            .NotEqual(Guid.Empty)
+            .WithName("identificador del cobro");
     }
 }
 

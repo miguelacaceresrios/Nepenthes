@@ -36,6 +36,10 @@ public sealed class Sale
     public string? VoidReason { get; private set; }
     public int? ReplacesSaleId { get; private set; }
     public Sale? ReplacesSale { get; private set; }
+
+    /// <summary>Identifica el intento de cobro: repetirlo por una falla de red no crea otra venta.</summary>
+    public Guid? RequestId { get; private set; }
+
     public byte[] RowVersion { get; private set; } = [];
 
     public IReadOnlyList<SaleItem> Items => _items;
@@ -55,7 +59,8 @@ public sealed class Sale
         IEnumerable<SaleLine> lines,
         PaymentMethod paymentMethod,
         decimal? amountReceived,
-        int? replacesSaleId = null)
+        int? replacesSaleId = null,
+        Guid? requestId = null)
     {
         var sale = new Sale
         {
@@ -63,6 +68,7 @@ public sealed class Sale
             SoldAt = soldAt,
             Status = SaleStatus.Completed,
             ReplacesSaleId = replacesSaleId,
+            RequestId = requestId,
         };
 
         foreach (var group in lines.GroupBy<SaleLine, Product>(line => line.Product, ReferenceEqualityComparer.Instance))

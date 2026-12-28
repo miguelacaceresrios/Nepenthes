@@ -5249,6 +5249,8 @@ export interface components {
             amountReceived: null | number;
             /** Format: int32 */
             replacesSaleId: null | number;
+            /** Format: uuid */
+            requestId?: null | string;
         };
         /** @enum {unknown} */
         ReportGranularity: "Day" | "Week" | "Month";

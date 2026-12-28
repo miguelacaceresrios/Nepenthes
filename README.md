@@ -62,6 +62,7 @@ cd e2e && npm ci && npx playwright install chromium && npm test
 En cada push, el CI levanta el sistema completo (Caddy, web, API y SQL Server) y comprueba en un navegador que:
 
 - un cajero vende con el lector, recibe el cambio correcto, obtiene el ticket en PDF y anula la venta, y el stock vuelve;
+- si la red se corta justo al cobrar, volver a cobrar devuelve la misma venta, y ocho envíos simultáneos del mismo cobro crean una sola;
 - un cajero no entra a la administración ni a la API de usuarios;
 - doce ventas simultáneas del mismo producto venden todo lo que hay y ni una unidad más.
 
@@ -81,6 +82,7 @@ En `.env` pon `SITE_ADDRESS=tu-dominio.com`, `HTTP_PORT=80`, `HTTPS_PORT=443`, `
 ## Reglas de negocio clave
 
 - Costo promedio ponderado en cada compra.
+- Cada cobro lleva un identificador con índice único: repetirlo nunca crea otra venta ni vuelve a descontar stock.
 - Las ventas no se editan: se anulan (con motivo y auditoría) o se corrigen con una venta nueva.
 - El cajero solo anula sus ventas durante 30 minutos; el administrador, cualquiera.
 - El stock nunca queda negativo, aunque varias cajas vendan lo mismo a la vez.

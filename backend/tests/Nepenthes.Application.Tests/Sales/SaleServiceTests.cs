@@ -55,6 +55,42 @@ public sealed class SaleServiceTests
     }
 
     [Fact]
+    public async Task RegisterAsync_RepeatedRequest_ReturnsTheSameSaleAndDeductsStockOnce()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var water = await database.AddProductAsync("AGU-600", 1000m, 2500m, stock: 3, minimumStock: 0);
+        database.SignInAsCashier();
+        var request = new RegisterSaleRequest([new SaleItemRequest(water.Id, 3)], PaymentMethod.Cash, 10000m, null, Guid.NewGuid());
+
+        var first = await database.CreateSaleService().RegisterAsync(request, TestContext.Current.CancellationToken);
+        // Ya no queda stock: si intentara vender de nuevo, fallaría.
+        var second = await database.CreateSaleService().RegisterAsync(request, TestContext.Current.CancellationToken);
+
+        second.Id.ShouldBe(first.Id);
+        await using var verification = database.CreateContext();
+        (await verification.Sales.CountAsync(TestContext.Current.CancellationToken)).ShouldBe(1);
+        (await verification.Products.SingleAsync(TestContext.Current.CancellationToken)).CurrentStock.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task RegisterAsync_SameRequestIdWithOtherContentOrCashier_IsRejected()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var water = await database.AddProductAsync("AGU-600", 1000m, 2500m, stock: 10, minimumStock: 0);
+        database.SignInAsCashier();
+        var request = new RegisterSaleRequest([new SaleItemRequest(water.Id, 1)], PaymentMethod.Card, null, null, Guid.NewGuid());
+        await database.CreateSaleService().RegisterAsync(request, TestContext.Current.CancellationToken);
+
+        var changed = request with { Items = [new SaleItemRequest(water.Id, 2)] };
+        (await Should.ThrowAsync<ConflictException>(() => database.CreateSaleService().RegisterAsync(changed, TestContext.Current.CancellationToken)))
+            .Code.ShouldBe("sale.request_reused");
+
+        database.SignInAsAdmin();
+        (await Should.ThrowAsync<ConflictException>(() => database.CreateSaleService().RegisterAsync(request, TestContext.Current.CancellationToken)))
+            .Code.ShouldBe("sale.request_reused");
+    }
+
+    [Fact]
     public async Task RegisterAsync_WithUnknownProduct_ThrowsNotFound()
     {
         await using var database = await TestDatabase.CreateAsync();

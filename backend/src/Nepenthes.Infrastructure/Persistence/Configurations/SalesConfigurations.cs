@@ -32,6 +32,7 @@ internal sealed class SaleConfiguration : IEntityTypeConfiguration<Sale>
         builder.HasIndex(sale => new { sale.CashierId, sale.SoldAt });
         builder.HasIndex(sale => new { sale.Status, sale.SoldAt });
         builder.HasIndex(sale => sale.ReplacesSaleId).IsUnique().HasFilter("[ReplacesSaleId] IS NOT NULL");
+        builder.HasIndex(sale => sale.RequestId).IsUnique().HasFilter("[RequestId] IS NOT NULL");
     }
 }
 

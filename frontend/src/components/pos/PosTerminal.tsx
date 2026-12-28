@@ -12,6 +12,7 @@ import { ApiError, errorMessage } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
 import { useSettings } from '@/lib/hooks';
 import { PAYMENT_METHOD_LABELS } from '@/lib/labels';
+import { newRequestId } from '@/lib/requestId';
 import { toast } from '@/lib/toast';
 
 interface CartLine {
@@ -108,9 +109,17 @@ function PosTerminalContent({ correctionSaleId }: { correctionSaleId?: number })
     setPaymentMethod(sale.paymentMethod);
   }, [correctionQuery.data, products.length, productById]);
 
+  // Un identificador por venta: si se pierde la respuesta y se vuelve a cobrar, el servidor devuelve la misma venta.
+  const requestIdRef = useRef<string | null>(null);
+  const isCartEmpty = cart.length === 0;
+  useEffect(() => {
+    if (isCartEmpty) requestIdRef.current = null;
+  }, [isCartEmpty]);
+
   const saleMutation = useMutation({
     mutationFn: api.sales.register,
     onSuccess: (sale) => {
+      requestIdRef.current = null;
       setCompletedSale(sale);
       setCart([]);
       setAmountReceivedText('');
@@ -166,6 +175,7 @@ function PosTerminalContent({ correctionSaleId }: { correctionSaleId?: number })
       paymentMethod,
       amountReceived,
       replacesSaleId: replacesSaleId ?? null,
+      requestId: (requestIdRef.current ??= newRequestId()),
     });
   }, [canCharge, saleMutation, lines, paymentMethod, amountReceived, replacesSaleId]);
 
